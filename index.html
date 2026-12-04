@@ -1420,6 +1420,7 @@ let isAuthenticated = false;
             returns: [],
             dpOrders: []
         };
+        const pendingSaleUndos = new Set();
 
         function renderCategoryFilters() {
             const optionsContainer = document.getElementById('category-filter-options');
@@ -2576,6 +2577,7 @@ let isAuthenticated = false;
             filtered.forEach(prod => {
                 const unitProfit = prod.price - prod.hpp;
                 const isLoss = unitProfit < 0;
+                const channelSales = state.productChannelSales[String(prod.id)] || { online: 0, offline: 0 };
 
                 // Stock pill color logic matching screenshot:
                 // > 5 pcs -> Soft green-mint pill (#E3F5E8) with emerald text (#18A94B)
@@ -2649,7 +2651,11 @@ let isAuthenticated = false;
                             </button>
                         </div>
                         <div class="mt-1 text-[10px] font-medium text-[#7D8694] dark:text-[#94A3B8]">
-                            Online: ${state.productChannelSales[String(prod.id)]?.online || 0} pcs | Offline: ${state.productChannelSales[String(prod.id)]?.offline || 0} pcs
+                            Online: ${channelSales.online} pcs | Offline: ${channelSales.offline} pcs
+                        </div>
+                        <div class="mt-1 flex justify-center gap-1">
+                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'online')" ${channelSales.online <= 0 || pendingSaleUndos.has(`${String(prod.id)}:online`) ? 'disabled' : ''} aria-label="Undo penjualan online tahun ${state.activeYear} untuk ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Online</button>
+                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'offline')" ${channelSales.offline <= 0 || pendingSaleUndos.has(`${String(prod.id)}:offline`) ? 'disabled' : ''} aria-label="Undo penjualan offline tahun ${state.activeYear} untuk ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Offline</button>
                         </div>
                     </td>
 
@@ -2758,6 +2764,52 @@ let isAuthenticated = false;
             showToast(discountAmount > 0
                 ? `Terjual 1x ${prod.name} (${channelLabel}), potongan ${formatTableCurrency(discountAmount)}`
                 : `Terjual 1x ${prod.name} (${channelLabel})`, 'success', false);
+        }
+
+        async function undoProductSale(productId, channel) {
+            const undoKey = `${String(productId)}:${channel}`;
+            if (pendingSaleUndos.has(undoKey)) return;
+            pendingSaleUndos.add(undoKey);
+            renderInventoryTable();
+
+            try {
+                const periodStart = new Date(state.activeYear, 0, 1).toISOString();
+                const periodEnd = new Date(state.activeYear + 1, 0, 1).toISOString();
+                const { data, error } = await supabaseClient.rpc('undo_latest_product_sale', {
+                    p_business_id: activeBusinessId,
+                    p_product_id: productId,
+                    p_channel: channel,
+                    p_period_start: periodStart,
+                    p_period_end: periodEnd
+                });
+                if (error) {
+                    showToast(`Undo gagal: ${error.message}. Jalankan ulang supabase/apply-sale-discount.sql di Supabase SQL Editor.`, 'error');
+                    return;
+                }
+
+                const result = Array.isArray(data) ? data[0] : data;
+                if (!result) {
+                    showToast('Tidak ada penjualan yang dapat di-undo untuk produk ini.', 'error');
+                    return;
+                }
+
+                await loadCloudData();
+                const product = state.products.find(item => String(item.id) === String(productId));
+                const channelLabel = channel === 'online' ? 'Online' : 'Offline';
+                const quantity = Number(result.quantity) || 1;
+                const netAmount = Number(result.net_amount) || 0;
+                const discountAmount = Number(result.discount_amount) || 0;
+                const discountNote = discountAmount > 0
+                    ? ` (termasuk potongan ${formatTableCurrency(discountAmount)})`
+                    : '';
+                showToast(
+                    `Undo ${quantity}x ${product?.name || 'produk'} (${channelLabel}). Omzet berkurang ${formatTableCurrency(netAmount)}${discountNote}.`,
+                    'info'
+                );
+            } finally {
+                pendingSaleUndos.delete(undoKey);
+                renderInventoryTable();
+            }
         }
 
         async function adjustStock(productId, delta) {
