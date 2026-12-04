@@ -1530,12 +1530,28 @@ let isAuthenticated = false;
                 const savedCategories = localStorage.getItem('wiradatha_custom_categories_v1');
                 const parsedCategories = savedCategories ? JSON.parse(savedCategories) : [];
                 state.customCategories = Array.isArray(parsedCategories)
-                    ? parsedCategories.filter(category => typeof category === 'string' && category.trim())
+                    ? parsedCategories
+                        .filter(category => typeof category === 'string' && category.trim())
+                        .map(category => category.trim())
                     : [];
                 const deleted = JSON.parse(localStorage.getItem('wiradatha_deleted_categories_v1') || '[]');
                 state.deletedCategories = Array.isArray(deleted) ? deleted.filter(category => typeof category === 'string') : [];
             } catch (error) {
                 console.warn('Could not read custom product categories:', error);
+            }
+            const customCategoryNames = new Set(
+                state.customCategories.map(category => category.toLocaleLowerCase())
+            );
+            const activeDeletedCategories = state.deletedCategories.filter(
+                category => !customCategoryNames.has(category.trim().toLocaleLowerCase())
+            );
+            if (activeDeletedCategories.length !== state.deletedCategories.length) {
+                state.deletedCategories = activeDeletedCategories;
+                try {
+                    localStorage.setItem('wiradatha_deleted_categories_v1', JSON.stringify(state.deletedCategories));
+                } catch (error) {
+                    showToast(`Daftar kategori terhapus tidak dapat diperbarui: ${error.message}`, 'error');
+                }
             }
             renderProductCategoryOptions();
         }
