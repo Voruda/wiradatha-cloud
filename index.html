@@ -824,7 +824,7 @@
                             <div class="app-input rounded-[10px] px-3 py-1.5 flex items-center justify-between h-[41px]">
                                 <div class="flex items-center gap-1 text-[13px] w-full">
                                     <span class="text-[#8C95A2] text-[12.5px] select-none">Rp</span>
-                                    <input type="number" id="input-hpp" placeholder="0.00" min="0" step="1000" oninput="updateLiveMarginPreview()"
+                                    <input type="text" inputmode="numeric" id="input-hpp" placeholder="0" oninput="formatRupiahInput(this); updateLiveMarginPreview()"
                                         class="w-full bg-transparent font-medium focus:outline-none text-[#505864] dark:text-[#F0F6FC]">
                                 </div>
                                 <div class="flex flex-col gap-0.5 shrink-0 ml-1">
@@ -848,7 +848,7 @@
                             <div class="app-input rounded-[10px] px-3 py-1.5 flex items-center justify-between h-[41px]">
                                 <div class="flex items-center gap-1 text-[13px] w-full">
                                     <span class="text-[#8C95A2] text-[12.5px] select-none">Rp</span>
-                                    <input type="number" id="input-price" placeholder="0.00" min="0" step="1000" oninput="updateLiveMarginPreview()"
+                                    <input type="text" inputmode="numeric" id="input-price" placeholder="0" oninput="formatRupiahInput(this); updateLiveMarginPreview()"
                                         class="w-full bg-transparent font-medium focus:outline-none text-[#505864] dark:text-[#F0F6FC]">
                                 </div>
                                 <div class="flex flex-col gap-0.5 shrink-0 ml-1">
@@ -1013,7 +1013,7 @@
                 <form id="dp-order-form" class="space-y-4">
                     <div><label for="dp-customer-name" class="mb-1.5 block text-[12.5px] font-medium">Nama Pemesan &amp; Kontak</label><input id="dp-customer-name" required placeholder="Contoh: Ibu Rina (0812-xxxx)" class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
                     <div><label for="dp-item-detail" class="mb-1.5 block text-[12.5px] font-medium">Detail Pesanan</label><input id="dp-item-detail" required placeholder="Contoh: 2x Jaket Navy XL" class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label for="dp-total-price" class="mb-1.5 block text-[12.5px] font-medium">Total Harga</label><input id="dp-total-price" type="number" min="0" step="1000" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div><div><label for="dp-paid-amount" class="mb-1.5 block text-[12.5px] font-medium">Nominal DP</label><input id="dp-paid-amount" type="number" min="0" step="1000" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label for="dp-total-price" class="mb-1.5 block text-[12.5px] font-medium">Total Harga</label><input id="dp-total-price" type="text" inputmode="numeric" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" oninput="formatRupiahInput(this)"></div><div><label for="dp-paid-amount" class="mb-1.5 block text-[12.5px] font-medium">Nominal DP</label><input id="dp-paid-amount" type="text" inputmode="numeric" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" oninput="formatRupiahInput(this)"></div></div>
                     <div class="grid grid-cols-2 gap-3"><div><label for="dp-due-date" class="mb-1.5 block text-[12.5px] font-medium">Tanggal Target</label><input id="dp-due-date" type="date" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"></div><div><label for="dp-channel" class="mb-1.5 block text-[12.5px] font-medium">Kanal</label><select id="dp-channel" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Offline">Offline</option><option value="Online">Online</option><option value="WhatsApp">WhatsApp</option></select></div></div>
                     <button type="submit" class="btn-catalog-gradient w-full rounded-[12px] py-3 text-[13.5px] font-semibold text-white">Simpan Pesanan DP</button>
                 </form>
@@ -1144,11 +1144,11 @@
                 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     <div>
                         <label for="edit-product-hpp" class="mb-1.5 block text-[12.5px] font-medium">Harga modal</label>
-                        <input id="edit-product-hpp" type="number" min="0" step="1000" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]">
+                        <input id="edit-product-hpp" type="text" inputmode="numeric" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" oninput="formatRupiahInput(this)">
                     </div>
                     <div>
                         <label for="edit-product-price" class="mb-1.5 block text-[12.5px] font-medium">Harga jual</label>
-                        <input id="edit-product-price" type="number" min="0" step="1000" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]">
+                        <input id="edit-product-price" type="text" inputmode="numeric" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" oninput="formatRupiahInput(this)">
                     </div>
                 </div>
                 <div>
@@ -1163,6 +1163,72 @@
                 <div class="flex justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeEditProductModal()" class="app-input rounded-[10px] px-4 py-2 text-[12.5px] font-semibold">Batal</button>
                     <button type="submit" class="rounded-[10px] bg-[#C74B92] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#B23D80]">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-dp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="app-card max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[18px] p-5 sm:p-6">
+            <div class="mb-5 flex items-start justify-between gap-4">
+                <div><h3 class="text-[17px] font-bold">Edit Pesanan DP</h3><p class="mt-1 text-[12px] text-[#7D8694]">Perbarui detail pesanan dan nominal pembayaran.</p></div>
+                <button type="button" onclick="closeRecordEditModal('edit-dp-modal')" class="flex h-8 w-8 items-center justify-center rounded-full text-[22px] leading-none text-[#7D8694]" aria-label="Tutup edit DP">×</button>
+            </div>
+            <form id="edit-dp-form" class="space-y-4">
+                <input id="edit-dp-id" type="hidden">
+                <div><label for="edit-dp-customer" class="mb-1.5 block text-[12.5px] font-medium">Nama Pemesan &amp; Kontak</label><input id="edit-dp-customer" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                <div><label for="edit-dp-detail" class="mb-1.5 block text-[12.5px] font-medium">Detail Pesanan</label><input id="edit-dp-detail" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label for="edit-dp-total" class="mb-1.5 block text-[12.5px] font-medium">Total Harga</label><input id="edit-dp-total" type="text" inputmode="numeric" required oninput="formatRupiahInput(this)" class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                    <div><label for="edit-dp-paid" class="mb-1.5 block text-[12.5px] font-medium">Nominal DP</label><input id="edit-dp-paid" type="text" inputmode="numeric" required oninput="formatRupiahInput(this)" class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label for="edit-dp-due" class="mb-1.5 block text-[12.5px] font-medium">Tanggal Target</label><input id="edit-dp-due" type="date" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"></div>
+                    <div><label for="edit-dp-channel" class="mb-1.5 block text-[12.5px] font-medium">Kanal</label><select id="edit-dp-channel" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Offline">Offline</option><option value="Online">Online</option><option value="WhatsApp">WhatsApp</option></select></div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2"><button type="button" onclick="closeRecordEditModal('edit-dp-modal')" class="app-input rounded-[10px] px-4 py-2 text-[12.5px] font-semibold">Batal</button><button type="submit" class="rounded-[10px] bg-[#C74B92] px-4 py-2 text-[12.5px] font-semibold text-white">Simpan Perubahan</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-return-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="app-card max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[18px] p-5 sm:p-6">
+            <div class="mb-5 flex items-start justify-between gap-4">
+                <div><h3 class="text-[17px] font-bold">Edit Komplain / Retur</h3><p class="mt-1 text-[12px] text-[#7D8694]">Perbarui informasi dan catatan klaim.</p></div>
+                <button type="button" onclick="closeRecordEditModal('edit-return-modal')" class="flex h-8 w-8 items-center justify-center rounded-full text-[22px] leading-none text-[#7D8694]" aria-label="Tutup edit komplain">×</button>
+            </div>
+            <form id="edit-return-form" class="space-y-4">
+                <input id="edit-return-id" type="hidden">
+                <div><label for="edit-return-order" class="mb-1.5 block text-[12.5px] font-medium">No. Pesanan / Resi</label><input id="edit-return-order" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                <div><label for="edit-return-product" class="mb-1.5 block text-[12.5px] font-medium">Produk Terkait</label><input id="edit-return-product" list="return-products-datalist" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label for="edit-return-channel" class="mb-1.5 block text-[12.5px] font-medium">Kanal</label><select id="edit-return-channel" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Online">Online</option><option value="Offline">Offline</option></select></div>
+                    <div><label for="edit-return-status" class="mb-1.5 block text-[12.5px] font-medium">Status</label><select id="edit-return-status" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Proses">Proses</option><option value="Selesai">Selesai</option></select></div>
+                </div>
+                <div><label for="edit-return-notes" class="mb-1.5 block text-[12.5px] font-medium">Catatan Kendala</label><textarea id="edit-return-notes" rows="3" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></textarea></div>
+                <div><label for="edit-return-proof" class="mb-1.5 block text-[12.5px] font-medium">Ganti Foto Bukti (opsional, maks. 2 MB)</label><input id="edit-return-proof" type="file" accept="image/*" class="app-input w-full rounded-[10px] px-3 py-2 text-[12px]"><p id="edit-return-proof-status" class="mt-1 text-[11px] text-[#7D8694]"></p></div>
+                <div class="flex justify-end gap-2.5 pt-2"><button type="button" onclick="closeRecordEditModal('edit-return-modal')" class="app-input rounded-[10px] px-4 py-2 text-[12.5px] font-semibold">Batal</button><button type="submit" class="rounded-[10px] bg-[#C74B92] px-4 py-2 text-[12.5px] font-semibold text-white">Simpan Perubahan</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="online-sale-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="app-card w-full max-w-md rounded-[18px] p-5 sm:p-6">
+            <h3 class="text-[17px] font-bold">Catat Penjualan Online</h3>
+            <p class="mt-2 text-[13px]">Apakah ada potongan voucher, admin, dll?</p>
+            <form id="online-sale-form" class="mt-4 space-y-4">
+                <input id="online-sale-product-id" type="hidden">
+                <div class="flex gap-4 text-[13px]">
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="online-sale-discount-choice" value="no" checked> Tidak</label>
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="online-sale-discount-choice" value="yes"> Ya</label>
+                </div>
+                <div id="online-sale-discount-field" class="hidden">
+                    <label for="online-sale-discount" class="mb-1.5 block text-[12.5px] font-medium">Nominal potongan (Rp)</label>
+                    <input id="online-sale-discount" type="text" inputmode="numeric" oninput="formatRupiahInput(this)" class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" placeholder="0">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeRecordEditModal('online-sale-modal')" class="app-input rounded-[10px] px-4 py-2 text-[12.5px] font-semibold">Batal</button>
+                    <button type="submit" class="rounded-[10px] bg-[#C74B92] px-4 py-2 text-[12.5px] font-semibold text-white">Catat Penjualan</button>
                 </div>
             </form>
         </div>
@@ -1343,6 +1409,7 @@ let isAuthenticated = false;
             deletedCategories: [],
             selectedCategoryFilters: null,
             productSales: {},
+            productChannelSales: {},
             inventorySortDirection: 'asc',
             months: JSON.parse(JSON.stringify(monthPeriods)),
             activeMonthIndex: 1, // Default: NOVEMBER (matches screenshot)
@@ -1615,6 +1682,9 @@ let isAuthenticated = false;
         async function loadSalesForDisplayedYear() {
             if (!activeBusinessId) {
                 state.dashboardTotals = null;
+                state.productSales = {};
+                state.productChannelSales = {};
+                renderInventoryTable();
                 renderDashboard();
                 return;
             }
@@ -1633,11 +1703,14 @@ let isAuthenticated = false;
                 showToast(salesError.message, 'error');
                 state.dashboardTotals = null;
                 state.productSales = {};
+                state.productChannelSales = {};
+                renderInventoryTable();
                 renderDashboard();
                 return;
             }
 
             state.productSales = {};
+            state.productChannelSales = {};
             let totalSold = 0;
             let omzet = 0;
             let profit = 0;
@@ -1661,6 +1734,9 @@ let isAuthenticated = false;
                 if (itemsError) {
                     showToast(itemsError.message, 'error');
                     state.dashboardTotals = null;
+                    state.productSales = {};
+                    state.productChannelSales = {};
+                    renderInventoryTable();
                     renderDashboard();
                     return;
                 }
@@ -1677,11 +1753,17 @@ let isAuthenticated = false;
                     const quantity = Number(item.quantity) || 0;
                     const priceAtSale = Number(item.price_at_sale) || 0;
                     const hppAtSale = Number(item.hpp_at_sale) || 0;
+                    const sale = salesById.get(String(item.sale_id));
                     if (item.product_id) {
                         const productKey = String(item.product_id);
                         state.productSales[productKey] = (state.productSales[productKey] || 0) + quantity;
+                        if (!state.productChannelSales[productKey]) {
+                            state.productChannelSales[productKey] = { online: 0, offline: 0 };
+                        }
+                        if (sale && (sale.channel === 'online' || sale.channel === 'offline')) {
+                            state.productChannelSales[productKey][sale.channel] += quantity;
+                        }
                     }
-                    const sale = salesById.get(String(item.sale_id));
                     if (!sale || !Number.isInteger(sale.monthIndex) || !monthlyTotals[sale.monthIndex]) return;
 
                     totalSold += quantity;
@@ -1705,6 +1787,7 @@ let isAuthenticated = false;
             }
 
             state.dashboardTotals = { totalSold, omzet, profit, onlineSold, offlineSold, monthlyTotals };
+            renderInventoryTable();
             renderDashboard();
         }
         // =========================================================================
@@ -1790,6 +1873,18 @@ let isAuthenticated = false;
             status.textContent = `${file.name} (${Math.ceil(file.size / 1024)} KB)`;
         });
 
+        document.getElementById('edit-return-proof').addEventListener('change', function () {
+            const file = this.files[0];
+            const status = document.getElementById('edit-return-proof-status');
+            if (!file) { status.textContent = ''; return; }
+            if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) {
+                this.value = '';
+                status.textContent = 'Pilih gambar maksimal 2 MB.';
+                return;
+            }
+            status.textContent = `${file.name} (${Math.ceil(file.size / 1024)} KB)`;
+        });
+
         document.getElementById('return-form').addEventListener('submit', async function (event) {
             event.preventDefault();
             const orderNumber = document.getElementById('return-order-id').value.trim();
@@ -1819,6 +1914,22 @@ let isAuthenticated = false;
             saveSprintFeatureData(); updateSprintFeatureBadges(); renderReturnsTable();
         }
 
+        function openEditReturnClaim(id) {
+            const item = state.returns.find(record => String(record.id) === String(id));
+            if (!item) return;
+            document.getElementById('edit-return-id').value = item.id;
+            document.getElementById('edit-return-order').value = item.orderNumber;
+            document.getElementById('edit-return-product').value = item.productName;
+            document.getElementById('edit-return-channel').value = item.channel;
+            document.getElementById('edit-return-status').value = item.status;
+            document.getElementById('edit-return-notes').value = item.notes;
+            document.getElementById('edit-return-proof').value = '';
+            document.getElementById('edit-return-proof-status').textContent = item.proofUrl ? 'Foto bukti tersimpan; pilih file untuk menggantinya.' : 'Belum ada foto bukti.';
+            const modal = document.getElementById('edit-return-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
         function deleteReturnClaim(id) {
             openConfirmModal('Hapus Catatan Retur?', 'Catatan dan bukti komplain ini akan dihapus.', () => {
                 state.returns = state.returns.filter(record => String(record.id) !== String(id));
@@ -1837,7 +1948,7 @@ let isAuthenticated = false;
             rows.forEach(item => {
                 const statusClass = item.status === 'Selesai' ? 'bg-[#E2F4E9] text-[#18A94B]' : 'bg-[#F4F1D5] text-[#D89A2B]';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-bold text-[#C74B92]">${escapeHtml(item.orderNumber)}</div><div class="mt-0.5 font-semibold">${escapeHtml(item.productName)}</div><span class="cat-badge mt-1 inline-block rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(item.channel)}</span></td><td class="max-w-[260px] py-3.5 px-3 align-top">${escapeHtml(item.notes)}</td><td class="py-3.5 px-3 text-center">${item.proofUrl ? `<button type="button" onclick="openProductImage('${escapeHtml(item.proofUrl)}','Bukti ${escapeHtml(item.orderNumber)}')"><img src="${escapeHtml(item.proofUrl)}" alt="Bukti komplain" class="mx-auto h-12 w-12 rounded-md object-cover"></button>` : '<span class="text-[11px] text-[#8C95A2]">Tanpa bukti</span>'}</td><td class="py-3.5 px-3 text-center"><select onchange="updateReturnStatus('${String(item.id)}', this.value)" class="rounded-[6px] px-2 py-1 text-[11.5px] font-semibold ${statusClass}"><option value="Proses" ${item.status === 'Proses' ? 'selected' : ''}>Proses</option><option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select></td><td class="py-3.5 pl-3 text-center"><button type="button" onclick="deleteReturnClaim('${String(item.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
+                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-bold text-[#C74B92]">${escapeHtml(item.orderNumber)}</div><div class="mt-0.5 font-semibold">${escapeHtml(item.productName)}</div><span class="cat-badge mt-1 inline-block rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(item.channel)}</span></td><td class="max-w-[260px] py-3.5 px-3 align-top">${escapeHtml(item.notes)}</td><td class="py-3.5 px-3 text-center">${item.proofUrl ? `<button type="button" onclick="openProductImage('${escapeHtml(item.proofUrl)}','Bukti ${escapeHtml(item.orderNumber)}')"><img src="${escapeHtml(item.proofUrl)}" alt="Bukti komplain" class="mx-auto h-12 w-12 rounded-md object-cover"></button>` : '<span class="text-[11px] text-[#8C95A2]">Tanpa bukti</span>'}</td><td class="py-3.5 px-3 text-center"><select onchange="updateReturnStatus('${String(item.id)}', this.value)" class="rounded-[6px] px-2 py-1 text-[11.5px] font-semibold ${statusClass}"><option value="Proses" ${item.status === 'Proses' ? 'selected' : ''}>Proses</option><option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select></td><td class="py-3.5 pl-3 text-center whitespace-nowrap"><button type="button" onclick="openEditReturnClaim('${String(item.id)}')" class="mr-1 rounded-[7px] border border-[#C9D6DD] px-2.5 py-1 text-[11px] font-semibold">Edit</button><button type="button" onclick="deleteReturnClaim('${String(item.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -1846,8 +1957,8 @@ let isAuthenticated = false;
             event.preventDefault();
             const customerName = document.getElementById('dp-customer-name').value.trim();
             const itemDetail = document.getElementById('dp-item-detail').value.trim();
-            const totalPrice = Number(document.getElementById('dp-total-price').value) || 0;
-            const paidAmount = Number(document.getElementById('dp-paid-amount').value) || 0;
+            const totalPrice = parseRupiahInput(document.getElementById('dp-total-price').value);
+            const paidAmount = parseRupiahInput(document.getElementById('dp-paid-amount').value);
             const dueDate = document.getElementById('dp-due-date').value || null;
             const channel = document.getElementById('dp-channel').value;
             if (!customerName || !itemDetail || totalPrice <= 0) { showToast('Lengkapi pemesan, detail, dan total harga.', 'error'); return; }
@@ -1856,6 +1967,21 @@ let isAuthenticated = false;
             saveSprintFeatureData(); updateSprintFeatureBadges(); renderDpOrdersTable(); this.reset();
             showToast(`Pesanan DP atas nama ${customerName} tersimpan.`, 'success');
         });
+
+        function openEditDpOrder(id) {
+            const order = state.dpOrders.find(item => String(item.id) === String(id));
+            if (!order) return;
+            document.getElementById('edit-dp-id').value = order.id;
+            document.getElementById('edit-dp-customer').value = order.customerName;
+            document.getElementById('edit-dp-detail').value = order.itemDetail;
+            document.getElementById('edit-dp-total').value = formatRupiahValue(order.totalPrice);
+            document.getElementById('edit-dp-paid').value = formatRupiahValue(order.paidAmount);
+            document.getElementById('edit-dp-due').value = order.dueDate || '';
+            document.getElementById('edit-dp-channel').value = order.channel;
+            const modal = document.getElementById('edit-dp-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
         function settleDpOrder(id) {
             const order = state.dpOrders.find(item => String(item.id) === String(id));
@@ -1887,10 +2013,71 @@ let isAuthenticated = false;
                 const remaining = Math.max(0, total - paid);
                 const isPaid = remaining === 0 || order.status === 'Lunas';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-semibold">${escapeHtml(order.customerName)}</div><div class="mt-0.5 text-[12px] text-[#5D6673]">${escapeHtml(order.itemDetail)}</div><div class="mt-1 flex gap-2"><span class="cat-badge rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(order.channel)}</span>${order.dueDate ? `<span class="text-[11px] text-[#8C95A2]">Target: ${escapeHtml(order.dueDate)}</span>` : ''}</div></td><td class="py-3.5 px-3 text-right whitespace-nowrap"><div class="font-semibold">${formatTableCurrency(total)}</div><div class="text-[11px] text-[#18A94B]">DP: ${formatTableCurrency(paid)}</div></td><td class="py-3.5 px-3 text-right whitespace-nowrap font-bold ${isPaid ? 'text-[#18A94B]' : 'text-[#C74B92]'}">${formatTableCurrency(remaining)}</td><td class="py-3.5 px-3 text-center"><span class="rounded-[6px] px-2.5 py-1 text-[11px] font-semibold ${isPaid ? 'bg-[#E2F4E9] text-[#18A94B]' : 'bg-[#F4F1D5] text-[#D89A2B]'}">${isPaid ? 'Lunas' : 'Belum Lunas'}</span></td><td class="py-3.5 pl-3 text-center whitespace-nowrap">${!isPaid ? `<button type="button" onclick="settleDpOrder('${String(order.id)}')" class="mr-1 rounded-[7px] bg-[#18A94B] px-2.5 py-1 text-[11px] font-semibold text-white">Lunasi</button>` : ''}<button type="button" onclick="deleteDpOrder('${String(order.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
+                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-semibold">${escapeHtml(order.customerName)}</div><div class="mt-0.5 text-[12px] text-[#5D6673]">${escapeHtml(order.itemDetail)}</div><div class="mt-1 flex gap-2"><span class="cat-badge rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(order.channel)}</span>${order.dueDate ? `<span class="text-[11px] text-[#8C95A2]">Target: ${escapeHtml(order.dueDate)}</span>` : ''}</div></td><td class="py-3.5 px-3 text-right whitespace-nowrap"><div class="font-semibold">${formatTableCurrency(total)}</div><div class="text-[11px] text-[#18A94B]">DP: ${formatTableCurrency(paid)}</div></td><td class="py-3.5 px-3 text-right whitespace-nowrap font-bold ${isPaid ? 'text-[#18A94B]' : 'text-[#C74B92]'}">${formatTableCurrency(remaining)}</td><td class="py-3.5 px-3 text-center"><span class="rounded-[6px] px-2.5 py-1 text-[11px] font-semibold ${isPaid ? 'bg-[#E2F4E9] text-[#18A94B]' : 'bg-[#F4F1D5] text-[#D89A2B]'}">${isPaid ? 'Lunas' : 'Belum Lunas'}</span></td><td class="py-3.5 pl-3 text-center whitespace-nowrap"><button type="button" onclick="openEditDpOrder('${String(order.id)}')" class="mr-1 rounded-[7px] border border-[#C9D6DD] px-2.5 py-1 text-[11px] font-semibold">Edit</button>${!isPaid ? `<button type="button" onclick="settleDpOrder('${String(order.id)}')" class="mr-1 rounded-[7px] bg-[#18A94B] px-2.5 py-1 text-[11px] font-semibold text-white">Lunasi</button>` : ''}<button type="button" onclick="deleteDpOrder('${String(order.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
                 tbody.appendChild(tr);
             });
         }
+
+        function closeRecordEditModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('edit-dp-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const order = state.dpOrders.find(item => String(item.id) === document.getElementById('edit-dp-id').value);
+            if (!order) { showToast('Pesanan DP tidak ditemukan.', 'error'); return; }
+            const customerName = document.getElementById('edit-dp-customer').value.trim();
+            const itemDetail = document.getElementById('edit-dp-detail').value.trim();
+            const totalPrice = parseRupiahInput(document.getElementById('edit-dp-total').value);
+            const paidAmount = parseRupiahInput(document.getElementById('edit-dp-paid').value);
+            if (!customerName || !itemDetail || totalPrice <= 0) { showToast('Lengkapi pemesan, detail, dan total harga.', 'error'); return; }
+            if (paidAmount > totalPrice) { showToast('Nominal DP tidak boleh melebihi total harga pesanan.', 'error'); return; }
+            order.customerName = customerName;
+            order.itemDetail = itemDetail;
+            order.totalPrice = totalPrice;
+            order.paidAmount = paidAmount;
+            order.dueDate = document.getElementById('edit-dp-due').value || null;
+            order.channel = document.getElementById('edit-dp-channel').value;
+            order.status = paidAmount >= totalPrice ? 'Lunas' : 'Belum Lunas';
+            saveSprintFeatureData();
+            updateSprintFeatureBadges();
+            renderDpOrdersTable();
+            closeRecordEditModal('edit-dp-modal');
+            showToast('Pesanan DP berhasil diperbarui.', 'success');
+        });
+
+        document.getElementById('edit-return-form').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const item = state.returns.find(record => String(record.id) === document.getElementById('edit-return-id').value);
+            if (!item) { showToast('Catatan komplain/retur tidak ditemukan.', 'error'); return; }
+            const orderNumber = document.getElementById('edit-return-order').value.trim();
+            const productName = document.getElementById('edit-return-product').value.trim();
+            const notes = document.getElementById('edit-return-notes').value.trim();
+            const file = document.getElementById('edit-return-proof').files[0];
+            if (!orderNumber || !productName || !notes) { showToast('Lengkapi nomor pesanan, produk, dan catatan.', 'error'); return; }
+            if (file && (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024)) { showToast('Bukti harus berupa gambar maksimal 2 MB.', 'error'); return; }
+            let proofUrl = item.proofUrl;
+            try {
+                if (file) proofUrl = await readImageFile(file);
+            } catch (error) {
+                showToast(`Foto bukti gagal dibaca: ${error.message || 'kesalahan tidak diketahui'}`, 'error');
+                return;
+            }
+            item.orderNumber = orderNumber;
+            item.productName = productName;
+            item.channel = document.getElementById('edit-return-channel').value;
+            item.status = document.getElementById('edit-return-status').value;
+            item.notes = notes;
+            item.proofUrl = proofUrl;
+            saveSprintFeatureData();
+            updateSprintFeatureBadges();
+            renderReturnsTable();
+            closeRecordEditModal('edit-return-modal');
+            showToast('Catatan komplain/retur berhasil diperbarui.', 'success');
+        });
 
         // Load persisted state if available
         function loadState() {
@@ -1956,6 +2143,21 @@ let isAuthenticated = false;
                 maximumFractionDigits: 2
             }).format(amount);
             return `Rp ${formatted}`;
+        }
+
+        function parseRupiahInput(value) {
+            const digits = String(value || '').replace(/\D/g, '');
+            return digits ? Number(digits) : 0;
+        }
+
+        function formatRupiahInput(input) {
+            const amount = parseRupiahInput(input.value);
+            input.value = formatRupiahValue(amount);
+        }
+
+        function formatRupiahValue(value) {
+            const amount = Number(value) || 0;
+            return amount ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(amount) : '';
         }
 
         // =========================================================================
@@ -2446,6 +2648,9 @@ let isAuthenticated = false;
                                 Offline -
                             </button>
                         </div>
+                        <div class="mt-1 text-[10px] font-medium text-[#7D8694] dark:text-[#94A3B8]">
+                            Online: ${state.productChannelSales[String(prod.id)]?.online || 0} pcs | Offline: ${state.productChannelSales[String(prod.id)]?.offline || 0} pcs
+                        </div>
                     </td>
 
                     <!-- HAPUS DATA PRODUK -->
@@ -2489,6 +2694,40 @@ let isAuthenticated = false;
         // 7. INTERACTIVE ACTIONS (Sales, Stock Steppers, Form Add/Update, Undo)
         // =========================================================================
         async function recordSale(productId, channel) {
+            if (channel === 'online') {
+                document.getElementById('online-sale-product-id').value = productId;
+                document.querySelector('input[name="online-sale-discount-choice"][value="no"]').checked = true;
+                document.getElementById('online-sale-discount').value = '';
+                document.getElementById('online-sale-discount-field').classList.add('hidden');
+                const modal = document.getElementById('online-sale-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                return;
+            }
+            await commitSale(productId, channel, 0);
+        }
+
+        document.querySelectorAll('input[name="online-sale-discount-choice"]').forEach(input => {
+            input.addEventListener('change', function () {
+                document.getElementById('online-sale-discount-field').classList.toggle('hidden', this.value !== 'yes');
+                if (this.value === 'yes') document.getElementById('online-sale-discount').focus();
+            });
+        });
+
+        document.getElementById('online-sale-form').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const productId = document.getElementById('online-sale-product-id').value;
+            const hasDiscount = document.querySelector('input[name="online-sale-discount-choice"]:checked').value === 'yes';
+            const discountAmount = hasDiscount ? parseRupiahInput(document.getElementById('online-sale-discount').value) : 0;
+            const product = state.products.find(item => String(item.id) === String(productId));
+            if (!product) { showToast('Produk tidak ditemukan.', 'error'); return; }
+            if (hasDiscount && discountAmount <= 0) { showToast('Masukkan nominal potongan lebih dari Rp 0.', 'error'); return; }
+            if (discountAmount > Number(product.price)) { showToast('Potongan tidak boleh melebihi harga jual produk.', 'error'); return; }
+            closeRecordEditModal('online-sale-modal');
+            await commitSale(productId, 'online', discountAmount);
+        });
+
+        async function commitSale(productId, channel, discountAmount) {
             const prod = state.products.find(p => String(p.id) === String(productId));
             if (!prod) return;
 
@@ -2497,7 +2736,8 @@ let isAuthenticated = false;
                 return;
             }
 
-            const { error } = await supabaseClient.rpc('record_sale', {
+            const requestStartedAt = new Date();
+            const { data: saleResult, error } = await supabaseClient.rpc('record_sale', {
                 p_business_id: activeBusinessId,
                 p_product_id: productId,
                 p_channel: channel
@@ -2508,9 +2748,63 @@ let isAuthenticated = false;
                 return;
             }
 
+            if (discountAmount > 0) {
+                const saleIdFromResult = typeof saleResult === 'string'
+                    ? saleResult
+                    : saleResult?.sale_id || saleResult?.id || (Array.isArray(saleResult) ? saleResult[0]?.sale_id || saleResult[0]?.id : null);
+                let saleId = saleIdFromResult;
+                if (!saleId) {
+                    const { data: recentSales, error: recentSalesError } = await supabaseClient
+                        .from('sales')
+                        .select('id')
+                        .eq('business_id', activeBusinessId)
+                        .eq('channel', channel)
+                        .gte('sold_at', new Date(requestStartedAt.getTime() - 10000).toISOString())
+                        .order('sold_at', { ascending: false })
+                        .limit(10);
+                    if (recentSalesError) {
+                        await loadCloudData();
+                        showToast(`Penjualan tercatat, tetapi potongan belum diterapkan: ${recentSalesError.message}`, 'error');
+                        return;
+                    }
+                    const recentSaleIds = (recentSales || []).map(sale => sale.id);
+                    if (recentSaleIds.length) {
+                        const { data: matchingItems, error: matchingItemsError } = await supabaseClient
+                            .from('sale_items')
+                            .select('sale_id')
+                            .eq('product_id', productId)
+                            .in('sale_id', recentSaleIds);
+                        if (matchingItemsError) {
+                            await loadCloudData();
+                            showToast(`Penjualan tercatat, tetapi potongan belum diterapkan: ${matchingItemsError.message}`, 'error');
+                            return;
+                        }
+                        const matchingSaleIds = [...new Set((matchingItems || []).map(item => String(item.sale_id)))];
+                        if (matchingSaleIds.length === 1) saleId = matchingSaleIds[0];
+                    }
+                }
+                if (!saleId) {
+                    await loadCloudData();
+                    showToast('Penjualan tercatat, tetapi transaksi tidak dapat dipastikan untuk menerapkan potongan. Periksa riwayat penjualan.', 'error');
+                    return;
+                }
+                const { error: discountError } = await supabaseClient
+                    .from('sale_items')
+                    .update({ price_at_sale: Math.max(0, Number(prod.price) - discountAmount) })
+                    .eq('sale_id', saleId)
+                    .eq('product_id', productId);
+                if (discountError) {
+                    await loadCloudData();
+                    showToast(`Penjualan tercatat, tetapi potongan belum diterapkan: ${discountError.message}`, 'error');
+                    return;
+                }
+            }
+
             await loadCloudData();
             const channelLabel = channel === 'online' ? 'Online' : 'Offline';
-            showToast(`Terjual 1x ${prod.name} (${channelLabel})`, 'success', false);
+            showToast(discountAmount > 0
+                ? `Terjual 1x ${prod.name} (${channelLabel}), potongan ${formatTableCurrency(discountAmount)}`
+                : `Terjual 1x ${prod.name} (${channelLabel})`, 'success', false);
         }
 
         async function adjustStock(productId, delta) {
@@ -2641,10 +2935,11 @@ let isAuthenticated = false;
         function stepInput(inputId, step) {
             const el = document.getElementById(inputId);
             if (!el) return;
-            const current = parseFloat(el.value) || 0;
+            const isCurrency = inputId === 'input-hpp' || inputId === 'input-price';
+            const current = isCurrency ? parseRupiahInput(el.value) : parseFloat(el.value) || 0;
             let next = current + step;
             if (inputId !== 'input-stock' && next < 0) next = 0;
-            el.value = next;
+            el.value = isCurrency ? formatRupiahValue(next) : next;
             if (inputId === 'input-hpp' || inputId === 'input-price') {
                 updateLiveMarginPreview();
             }
@@ -2652,20 +2947,22 @@ let isAuthenticated = false;
 
         // Live margin calculator preview inside Left Card
         function updateLiveMarginPreview() {
-            const hpp = parseFloat(document.getElementById('input-hpp').value);
-            const price = parseFloat(document.getElementById('input-price').value);
+            const hppInput = document.getElementById('input-hpp');
+            const priceInput = document.getElementById('input-price');
+            const hpp = parseRupiahInput(hppInput.value);
+            const price = parseRupiahInput(priceInput.value);
             const banner = document.getElementById('margin-preview-banner');
             const label = document.getElementById('margin-preview-label');
             const amount = document.getElementById('margin-preview-amount');
             const note = document.getElementById('margin-preview-note');
 
-            if (isNaN(hpp) && isNaN(price)) {
+            if (!hppInput.value.trim() && !priceInput.value.trim()) {
                 banner.classList.add('hidden');
                 return;
             }
 
-            const safeHpp = isNaN(hpp) ? 0 : hpp;
-            const safePrice = isNaN(price) ? 0 : price;
+            const safeHpp = hpp;
+            const safePrice = price;
             const profit = safePrice - safeHpp;
             const marginPct = safePrice > 0 ? ((profit / safePrice) * 100).toFixed(1) : 0;
 
@@ -2716,8 +3013,8 @@ let isAuthenticated = false;
             document.getElementById('edit-product-name').value = prod.name;
             categorySelect.value = prod.category;
             document.getElementById('edit-product-stock').value = Number(prod.stock) || 0;
-            document.getElementById('edit-product-hpp').value = prod.hpp;
-            document.getElementById('edit-product-price').value = prod.price;
+            document.getElementById('edit-product-hpp').value = formatRupiahValue(prod.hpp);
+            document.getElementById('edit-product-price').value = formatRupiahValue(prod.price);
             document.getElementById('edit-product-image').value = '';
             document.getElementById('edit-product-image-status').textContent = prod.image_url ? 'Gambar lama saat ini:' : 'Belum ada gambar.';
             removeEditProductImage = false;
@@ -2807,8 +3104,8 @@ let isAuthenticated = false;
             const name = document.getElementById('input-name').value.trim();
             const category = document.getElementById('input-category').value;
             const stockDelta = parseInt(document.getElementById('input-stock').value, 10) || 0;
-            const hpp = parseFloat(document.getElementById('input-hpp').value);
-            const price = parseFloat(document.getElementById('input-price').value);
+            const hpp = parseRupiahInput(document.getElementById('input-hpp').value);
+            const price = parseRupiahInput(document.getElementById('input-price').value);
             const imageFile = document.getElementById('input-product-image').files[0];
 
             if (imageFile && (!imageFile.type.startsWith('image/') || imageFile.size > 1024 * 1024)) {
@@ -2822,7 +3119,7 @@ let isAuthenticated = false;
                 return;
             }
 
-            if (isNaN(hpp) || isNaN(price) || price <= 0) {
+            if (!document.getElementById('input-hpp').value.trim() || !document.getElementById('input-price').value.trim() || price <= 0) {
                 showToast('Masukkan Harga Modal dan Harga Jual yang valid.', 'error');
                 return;
             }
@@ -2921,15 +3218,15 @@ let isAuthenticated = false;
             const name = document.getElementById('edit-product-name').value.trim();
             const category = document.getElementById('edit-product-category').value;
             const stock = parseInt(document.getElementById('edit-product-stock').value, 10);
-            const hpp = parseFloat(document.getElementById('edit-product-hpp').value);
-            const price = parseFloat(document.getElementById('edit-product-price').value);
+            const hpp = parseRupiahInput(document.getElementById('edit-product-hpp').value);
+            const price = parseRupiahInput(document.getElementById('edit-product-price').value);
             const imageFile = document.getElementById('edit-product-image').files[0];
 
             if (!productId || !name) {
                 showToast('Nama produk wajib diisi.', 'error');
                 return;
             }
-            if (isNaN(stock) || stock < 0 || isNaN(hpp) || isNaN(price) || price <= 0) {
+            if (isNaN(stock) || stock < 0 || !document.getElementById('edit-product-hpp').value.trim() || !document.getElementById('edit-product-price').value.trim() || price <= 0) {
                 showToast('Masukkan stok, harga modal, dan harga jual yang valid.', 'error');
                 return;
             }
