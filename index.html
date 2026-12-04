@@ -2654,8 +2654,8 @@ let isAuthenticated = false;
                             Online: ${channelSales.online} pcs | Offline: ${channelSales.offline} pcs
                         </div>
                         <div class="mt-1 flex justify-center gap-1">
-                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'online')" ${channelSales.online <= 0 || pendingSaleUndos.has(`${String(prod.id)}:online`) ? 'disabled' : ''} aria-label="Undo penjualan online tahun ${state.activeYear} untuk ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Online</button>
-                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'offline')" ${channelSales.offline <= 0 || pendingSaleUndos.has(`${String(prod.id)}:offline`) ? 'disabled' : ''} aria-label="Undo penjualan offline tahun ${state.activeYear} untuk ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Offline</button>
+                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'online')" ${channelSales.online <= 0 || pendingSaleUndos.has(`${String(prod.id)}:online`) ? 'disabled' : ''} aria-label="Undo penjualan online ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Online</button>
+                            <button type="button" onclick="undoProductSale('${String(prod.id).replace(/'/g, "\\'")}', 'offline')" ${channelSales.offline <= 0 || pendingSaleUndos.has(`${String(prod.id)}:offline`) ? 'disabled' : ''} aria-label="Undo penjualan offline ${escapeHtml(prod.name)}" class="rounded-[5px] border border-[#C9D6DD] px-1.5 py-0.5 text-[9px] font-semibold disabled:cursor-not-allowed disabled:opacity-40">Undo Offline</button>
                         </div>
                     </td>
 
@@ -2773,14 +2773,10 @@ let isAuthenticated = false;
             renderInventoryTable();
 
             try {
-                const periodStart = new Date(state.activeYear, 0, 1).toISOString();
-                const periodEnd = new Date(state.activeYear + 1, 0, 1).toISOString();
                 const { data, error } = await supabaseClient.rpc('undo_latest_product_sale', {
                     p_business_id: activeBusinessId,
                     p_product_id: productId,
-                    p_channel: channel,
-                    p_period_start: periodStart,
-                    p_period_end: periodEnd
+                    p_channel: channel
                 });
                 if (error) {
                     showToast(`Undo gagal: ${error.message}. Jalankan ulang supabase/apply-sale-discount.sql di Supabase SQL Editor.`, 'error');

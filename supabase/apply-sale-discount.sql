@@ -117,9 +117,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.undo_latest_product_sale(
     p_business_id uuid,
     p_product_id uuid,
-    p_channel text,
-    p_period_start timestamptz,
-    p_period_end timestamptz
+    p_channel text
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -142,11 +140,6 @@ BEGIN
 
     IF p_channel IS NULL OR p_channel NOT IN ('online', 'offline') THEN
         RAISE EXCEPTION 'Invalid sale channel'
-            USING ERRCODE = '22023';
-    END IF;
-
-    IF p_period_start IS NULL OR p_period_end IS NULL OR p_period_start >= p_period_end THEN
-        RAISE EXCEPTION 'Invalid sale period'
             USING ERRCODE = '22023';
     END IF;
 
@@ -180,8 +173,6 @@ BEGIN
      AND item.business_id = sale.business_id
     WHERE sale.business_id = p_business_id
       AND sale.channel = p_channel
-      AND sale.sold_at >= p_period_start
-      AND sale.sold_at < p_period_end
       AND item.product_id = p_product_id
       AND item.business_id = p_business_id
     ORDER BY sale.sold_at DESC, sale.created_at DESC, item.created_at DESC, item.id DESC
@@ -252,10 +243,11 @@ REVOKE ALL ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint
 REVOKE ALL ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint) FROM anon;
 GRANT EXECUTE ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint) TO authenticated;
 
-REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) FROM anon;
-GRANT EXECUTE ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) TO authenticated;
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) FROM anon;
+GRANT EXECUTE ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) TO authenticated;
 
 DROP FUNCTION IF EXISTS public.apply_sale_discount(uuid, uuid, uuid, bigint);
+DROP FUNCTION IF EXISTS public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz);
 
 NOTIFY pgrst, 'reload schema';
