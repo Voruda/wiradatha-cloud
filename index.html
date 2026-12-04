@@ -193,9 +193,7 @@
 
         main #submit-catalog-btn svg,
         main #inventory-sort-direction svg,
-        main #inventory-table-body .inventory-delete-btn svg,
-        main #previous-year-button svg,
-        main #next-year-button svg {
+        main #inventory-table-body .inventory-delete-btn svg {
             display: block !important;
         }
 
@@ -554,27 +552,16 @@
     <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
     <main id="app-main" class="hidden max-w-[1380px] w-full mx-auto px-4 sm:px-8 pt-5 pb-10 flex-1 space-y-5">
 
-        <!-- Sub-Header Month Switcher -->
-        <div class="flex items-center justify-between">
-            <div class="inline-flex items-center gap-2 select-none">
-                <button id="previous-year-button" onclick="changeMonth(-1)" aria-label="Bulan Sebelumnya"
-                    class="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-[#8D95A0] dark:text-[#B8C4D6] hover:text-[#C74B92] transition disabled:opacity-40 disabled:cursor-not-allowed">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10.5 3L5.5 8L10.5 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </button>
-                <h2 id="period-heading" class="text-[13.5px] sm:text-[14px] font-bold uppercase tracking-[0.02em] text-[#8E95A0] dark:text-[#94A3B8]">
-                    RINGKASAN BULAN
-                </h2>
-                <button id="next-year-button" onclick="changeMonth(1)" aria-label="Bulan Berikutnya"
-                    class="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-[#8D95A0] dark:text-[#B8C4D6] hover:text-[#C74B92] transition disabled:opacity-40 disabled:cursor-not-allowed">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5.5 3L10.5 8L5.5 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </button>
-            </div>
+        <!-- Summary month is fixed; the exact date is selectable only within this month. -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="period-heading" class="text-[13.5px] sm:text-[14px] font-bold uppercase tracking-[0.02em] text-[#8E95A0] dark:text-[#94A3B8]">
+                RINGKASAN BULAN
+            </h2>
 
             <div class="flex flex-wrap items-center justify-end gap-2">
+                <label for="summary-exact-date" class="text-[11px] font-semibold text-[#7D8694]">Tanggal ringkasan</label>
+                <input id="summary-exact-date" type="date" onchange="changeSummaryDate(this.value)"
+                    class="app-input rounded-[10px] px-3 py-2 text-[11px] sm:text-[12px]">
                 <button type="button" onclick="showReturnsScreen()"
                     class="rounded-[10px] app-input px-3 py-2 text-[11px] sm:text-[12px] font-semibold hover:border-[#C74B92] transition">
                     Komplain &amp; Retur (<span id="nav-returns-count">0</span>)
@@ -991,6 +978,7 @@
                         <div><label for="return-channel" class="mb-1.5 block text-[12.5px] font-medium">Kanal</label><select id="return-channel" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Online">Online</option><option value="Offline">Offline</option></select></div>
                         <div><label for="return-status" class="mb-1.5 block text-[12.5px] font-medium">Status</label><select id="return-status" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Proses">Proses</option><option value="Selesai">Selesai</option></select></div>
                     </div>
+                    <div><label for="return-date" class="mb-1.5 block text-[12.5px] font-medium">Tanggal Komplain / Retur</label><input id="return-date" type="date" required class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"></div>
                     <div><label for="return-notes" class="mb-1.5 block text-[12.5px] font-medium">Catatan Kendala</label><textarea id="return-notes" rows="3" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]" placeholder="Uraikan kendala, kemasan, atau status klaim..."></textarea></div>
                     <div><label for="return-proof-file" class="mb-1.5 block text-[12.5px] font-medium">Foto Bukti (maks. 2 MB)</label><input id="return-proof-file" type="file" accept="image/*" class="app-input w-full rounded-[10px] px-3 py-2 text-[12px]"><p id="return-proof-status" class="mt-1 text-[11px] text-[#7D8694]"></p></div>
                     <button type="submit" class="btn-catalog-gradient w-full rounded-[12px] py-3 text-[13.5px] font-semibold text-white">Simpan Arsip Retur</button>
@@ -1205,6 +1193,7 @@
                     <div><label for="edit-return-channel" class="mb-1.5 block text-[12.5px] font-medium">Kanal</label><select id="edit-return-channel" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Online">Online</option><option value="Offline">Offline</option></select></div>
                     <div><label for="edit-return-status" class="mb-1.5 block text-[12.5px] font-medium">Status</label><select id="edit-return-status" class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"><option value="Proses">Proses</option><option value="Selesai">Selesai</option></select></div>
                 </div>
+                <div><label for="edit-return-date" class="mb-1.5 block text-[12.5px] font-medium">Tanggal Komplain / Retur</label><input id="edit-return-date" type="date" required class="app-input w-full rounded-[10px] px-3 py-2.5 text-[13px]"></div>
                 <div><label for="edit-return-notes" class="mb-1.5 block text-[12.5px] font-medium">Catatan Kendala</label><textarea id="edit-return-notes" rows="3" required class="app-input w-full rounded-[10px] px-3.5 py-2.5 text-[13px]"></textarea></div>
                 <div><label for="edit-return-proof" class="mb-1.5 block text-[12.5px] font-medium">Ganti Foto Bukti (opsional, maks. 2 MB)</label><input id="edit-return-proof" type="file" accept="image/*" class="app-input w-full rounded-[10px] px-3 py-2 text-[12px]"><p id="edit-return-proof-status" class="mt-1 text-[11px] text-[#7D8694]"></p></div>
                 <div class="flex justify-end gap-2.5 pt-2"><button type="button" onclick="closeRecordEditModal('edit-return-modal')" class="app-input rounded-[10px] px-4 py-2 text-[12.5px] font-semibold">Batal</button><button type="submit" class="rounded-[10px] bg-[#C74B92] px-4 py-2 text-[12.5px] font-semibold text-white">Simpan Perubahan</button></div>
@@ -1403,6 +1392,38 @@ let isAuthenticated = false;
             }
         ];
 
+        function getLocalDateInputValue(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getDateForSummaryPeriod(year, month, day = 1) {
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            const safeDay = Math.max(1, Math.min(Number(day) || 1, lastDay));
+            return `${year}-${String(month + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+        }
+
+        function isValidDateInputValue(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+            const date = new Date(`${value}T00:00:00`);
+            return !Number.isNaN(date.getTime()) && getLocalDateInputValue(date) === value;
+        }
+
+        function isDateInSummaryPeriod(value, year, month) {
+            if (!isValidDateInputValue(value)) return false;
+            const date = new Date(`${value}T00:00:00`);
+            return date.getFullYear() === year && date.getMonth() === month;
+        }
+
+        function getDefaultSummaryDate(year, month) {
+            const today = new Date();
+            return today.getFullYear() === year && today.getMonth() === month
+                ? getLocalDateInputValue(today)
+                : getDateForSummaryPeriod(year, month);
+        }
+
         let state = {
             products: [],
             customCategories: [],
@@ -1415,6 +1436,7 @@ let isAuthenticated = false;
             activeMonthIndex: 1, // Default: NOVEMBER (matches screenshot)
             activeYear: MIN_SUMMARY_YEAR,
             activeSummaryMonth: new Date().getMonth(),
+            activeSummaryDate: getDefaultSummaryDate(MIN_SUMMARY_YEAR, new Date().getMonth()),
             lastAction: null,
             dashboardTotals: null,
             returns: [],
@@ -1750,6 +1772,7 @@ let isAuthenticated = false;
                 onlineSold: 0,
                 offlineSold: 0
             }));
+            const dailyTotals = {};
 
             if (sales && sales.length > 0) {
                 const saleIds = sales.map(sale => sale.id);
@@ -1772,7 +1795,8 @@ let isAuthenticated = false;
                     String(sale.id),
                     {
                         channel: sale.channel,
-                        monthIndex: new Date(sale.sold_at).getMonth()
+                        monthIndex: new Date(sale.sold_at).getMonth(),
+                        dateKey: getLocalDateInputValue(new Date(sale.sold_at))
                     }
                 ]));
 
@@ -1810,10 +1834,26 @@ let isAuthenticated = false;
                         offlineSold += quantity;
                         month.offlineSold += quantity;
                     }
+
+                    if (!dailyTotals[sale.dateKey]) {
+                        dailyTotals[sale.dateKey] = {
+                            totalSold: 0,
+                            omzet: 0,
+                            profit: 0,
+                            onlineSold: 0,
+                            offlineSold: 0
+                        };
+                    }
+                    const day = dailyTotals[sale.dateKey];
+                    day.totalSold += quantity;
+                    day.omzet += quantity * priceAtSale;
+                    day.profit += quantity * (priceAtSale - hppAtSale);
+                    if (sale.channel === 'online') day.onlineSold += quantity;
+                    if (sale.channel === 'offline') day.offlineSold += quantity;
                 });
             }
 
-            state.dashboardTotals = { totalSold, omzet, profit, onlineSold, offlineSold, monthlyTotals };
+            state.dashboardTotals = { totalSold, omzet, profit, onlineSold, offlineSold, monthlyTotals, dailyTotals };
             renderInventoryTable();
             renderDashboard();
         }
@@ -1918,18 +1958,20 @@ let isAuthenticated = false;
             const productName = document.getElementById('return-product-name').value.trim();
             const channel = document.getElementById('return-channel').value;
             const status = document.getElementById('return-status').value;
+            const returnDate = document.getElementById('return-date').value;
             const notes = document.getElementById('return-notes').value.trim();
             const file = document.getElementById('return-proof-file').files[0];
-            if (!orderNumber || !productName || !notes) { showToast('Lengkapi nomor pesanan, produk, dan catatan.', 'error'); return; }
+            if (!orderNumber || !productName || !returnDate || !notes) { showToast('Lengkapi nomor pesanan, produk, tanggal, dan catatan.', 'error'); return; }
             if (file && (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024)) { showToast('Bukti harus berupa gambar maksimal 2 MB.', 'error'); return; }
             let proofUrl = null;
             if (file) proofUrl = await readImageFile(file);
-            const record = { id: crypto.randomUUID(), orderNumber, productName, channel, status, notes, proofUrl, createdAt: new Date().toISOString() };
+            const record = { id: crypto.randomUUID(), orderNumber, productName, channel, status, returnDate, notes, proofUrl, createdAt: new Date().toISOString() };
             state.returns.unshift(record);
             saveSprintFeatureData();
             updateSprintFeatureBadges();
             renderReturnsTable();
             this.reset();
+            document.getElementById('return-date').value = getLocalDateInputValue();
             document.getElementById('return-proof-status').textContent = '';
             showToast(`Arsip komplain pesanan ${orderNumber} tersimpan.`, 'success');
         });
@@ -1949,12 +1991,21 @@ let isAuthenticated = false;
             document.getElementById('edit-return-product').value = item.productName;
             document.getElementById('edit-return-channel').value = item.channel;
             document.getElementById('edit-return-status').value = item.status;
+            document.getElementById('edit-return-date').value = getReturnDate(item) || getLocalDateInputValue();
             document.getElementById('edit-return-notes').value = item.notes;
             document.getElementById('edit-return-proof').value = '';
             document.getElementById('edit-return-proof-status').textContent = item.proofUrl ? 'Foto bukti tersimpan; pilih file untuk menggantinya.' : 'Belum ada foto bukti.';
             const modal = document.getElementById('edit-return-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function getReturnDate(item) {
+            if (isValidDateInputValue(item.returnDate)) {
+                return item.returnDate;
+            }
+            const createdAt = new Date(item.createdAt);
+            return Number.isNaN(createdAt.getTime()) ? '' : getLocalDateInputValue(createdAt);
         }
 
         function deleteReturnClaim(id) {
@@ -1975,7 +2026,7 @@ let isAuthenticated = false;
             rows.forEach(item => {
                 const statusClass = item.status === 'Selesai' ? 'bg-[#E2F4E9] text-[#18A94B]' : 'bg-[#F4F1D5] text-[#D89A2B]';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-bold text-[#C74B92]">${escapeHtml(item.orderNumber)}</div><div class="mt-0.5 font-semibold">${escapeHtml(item.productName)}</div><span class="cat-badge mt-1 inline-block rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(item.channel)}</span></td><td class="max-w-[260px] py-3.5 px-3 align-top">${escapeHtml(item.notes)}</td><td class="py-3.5 px-3 text-center">${item.proofUrl ? `<button type="button" onclick="openProductImage('${escapeHtml(item.proofUrl)}','Bukti ${escapeHtml(item.orderNumber)}')"><img src="${escapeHtml(item.proofUrl)}" alt="Bukti komplain" class="mx-auto h-12 w-12 rounded-md object-cover"></button>` : '<span class="text-[11px] text-[#8C95A2]">Tanpa bukti</span>'}</td><td class="py-3.5 px-3 text-center"><select onchange="updateReturnStatus('${String(item.id)}', this.value)" class="rounded-[6px] px-2 py-1 text-[11.5px] font-semibold ${statusClass}"><option value="Proses" ${item.status === 'Proses' ? 'selected' : ''}>Proses</option><option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select></td><td class="py-3.5 pl-3 text-center whitespace-nowrap"><button type="button" onclick="openEditReturnClaim('${String(item.id)}')" class="mr-1 rounded-[7px] border border-[#C9D6DD] px-2.5 py-1 text-[11px] font-semibold">Edit</button><button type="button" onclick="deleteReturnClaim('${String(item.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
+                tr.innerHTML = `<td class="py-3.5 pr-3 align-top"><div class="font-bold text-[#C74B92]">${escapeHtml(item.orderNumber)}</div><div class="mt-0.5 font-semibold">${escapeHtml(item.productName)}</div><span class="cat-badge mt-1 inline-block rounded px-2 py-[2px] text-[10.5px]">${escapeHtml(item.channel)}</span><div class="mt-1 text-[11px] text-[#7D8694]">Tanggal: ${escapeHtml(getReturnDate(item) || '-')}</div></td><td class="max-w-[260px] py-3.5 px-3 align-top">${escapeHtml(item.notes)}</td><td class="py-3.5 px-3 text-center">${item.proofUrl ? `<button type="button" onclick="openProductImage('${escapeHtml(item.proofUrl)}','Bukti ${escapeHtml(item.orderNumber)}')"><img src="${escapeHtml(item.proofUrl)}" alt="Bukti komplain" class="mx-auto h-12 w-12 rounded-md object-cover"></button>` : '<span class="text-[11px] text-[#8C95A2]">Tanpa bukti</span>'}</td><td class="py-3.5 px-3 text-center"><select onchange="updateReturnStatus('${String(item.id)}', this.value)" class="rounded-[6px] px-2 py-1 text-[11.5px] font-semibold ${statusClass}"><option value="Proses" ${item.status === 'Proses' ? 'selected' : ''}>Proses</option><option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select></td><td class="py-3.5 pl-3 text-center whitespace-nowrap"><button type="button" onclick="openEditReturnClaim('${String(item.id)}')" class="mr-1 rounded-[7px] border border-[#C9D6DD] px-2.5 py-1 text-[11px] font-semibold">Edit</button><button type="button" onclick="deleteReturnClaim('${String(item.id)}')" class="rounded-[7px] border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600">Hapus</button></td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -2082,9 +2133,10 @@ let isAuthenticated = false;
             if (!item) { showToast('Catatan komplain/retur tidak ditemukan.', 'error'); return; }
             const orderNumber = document.getElementById('edit-return-order').value.trim();
             const productName = document.getElementById('edit-return-product').value.trim();
+            const returnDate = document.getElementById('edit-return-date').value;
             const notes = document.getElementById('edit-return-notes').value.trim();
             const file = document.getElementById('edit-return-proof').files[0];
-            if (!orderNumber || !productName || !notes) { showToast('Lengkapi nomor pesanan, produk, dan catatan.', 'error'); return; }
+            if (!orderNumber || !productName || !returnDate || !notes) { showToast('Lengkapi nomor pesanan, produk, tanggal, dan catatan.', 'error'); return; }
             if (file && (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024)) { showToast('Bukti harus berupa gambar maksimal 2 MB.', 'error'); return; }
             let proofUrl = item.proofUrl;
             try {
@@ -2097,6 +2149,7 @@ let isAuthenticated = false;
             item.productName = productName;
             item.channel = document.getElementById('edit-return-channel').value;
             item.status = document.getElementById('edit-return-status').value;
+            item.returnDate = returnDate;
             item.notes = notes;
             item.proofUrl = proofUrl;
             saveSprintFeatureData();
@@ -2124,6 +2177,14 @@ let isAuthenticated = false;
                         state.activeSummaryMonth = Number.isInteger(savedMonth) && savedMonth >= 0 && savedMonth < REPORT_MONTHS.length
                             ? savedMonth
                             : new Date().getMonth();
+                        const savedSummaryDate = String(parsed.activeSummaryDate || '');
+                        state.activeSummaryDate = isDateInSummaryPeriod(
+                            savedSummaryDate,
+                            state.activeYear,
+                            state.activeSummaryMonth
+                        )
+                            ? savedSummaryDate
+                            : getDefaultSummaryDate(state.activeYear, state.activeSummaryMonth);
                         return;
                     }
                 }
@@ -2135,6 +2196,7 @@ let isAuthenticated = false;
             state.activeMonthIndex = 1;
             state.activeYear = MIN_SUMMARY_YEAR;
             state.activeSummaryMonth = new Date().getMonth();
+            state.activeSummaryDate = getDefaultSummaryDate(state.activeYear, state.activeSummaryMonth);
         }
 
         function saveState() {
@@ -2144,7 +2206,8 @@ let isAuthenticated = false;
                     months: state.months,
                     activeMonthIndex: state.activeMonthIndex,
                     activeYear: state.activeYear,
-                    activeSummaryMonth: state.activeSummaryMonth
+                    activeSummaryMonth: state.activeSummaryMonth,
+                    activeSummaryDate: state.activeSummaryDate
                 }));
             } catch (e) {
                 console.warn('Could not save localStorage:', e);
@@ -2310,28 +2373,24 @@ let isAuthenticated = false;
         // =========================================================================
         // 4. PERIOD SWITCHERS
         // =========================================================================
-        async function changeMonth(direction) {
-            const nextDate = new Date(state.activeYear, state.activeSummaryMonth + direction, 1);
-            const nextYear = nextDate.getFullYear();
-            if (nextYear < MIN_SUMMARY_YEAR || nextYear > MAX_SUMMARY_YEAR) return;
-
-            const yearChanged = nextYear !== state.activeYear;
-            state.activeYear = nextYear;
-            state.activeSummaryMonth = nextDate.getMonth();
-            if (yearChanged) state.dashboardTotals = null;
+        function changeSummaryDate(dateValue) {
+            if (!isDateInSummaryPeriod(dateValue, state.activeYear, state.activeSummaryMonth)) {
+                showToast('Tanggal ringkasan harus berada dalam bulan yang sedang ditampilkan.', 'error');
+                renderDashboard();
+                return;
+            }
+            state.activeSummaryDate = dateValue;
             saveState();
             renderDashboard();
-
-            if (yearChanged) {
-                await loadSalesForDisplayedYear();
-            }
         }
 
         async function changeYear(direction) {
             const nextYear = state.activeYear + direction;
             if (nextYear < MIN_SUMMARY_YEAR || nextYear > MAX_SUMMARY_YEAR) return;
 
+            const selectedDay = Number(String(state.activeSummaryDate || '').slice(-2)) || 1;
             state.activeYear = nextYear;
+            state.activeSummaryDate = getDateForSummaryPeriod(nextYear, state.activeSummaryMonth, selectedDay);
             state.dashboardTotals = null;
             saveState();
             renderDashboard();
@@ -2354,7 +2413,10 @@ let isAuthenticated = false;
         // =========================================================================
         function renderDashboard() {
             const annualTotals = state.dashboardTotals || {};
-            const totals = (annualTotals.monthlyTotals && annualTotals.monthlyTotals[state.activeSummaryMonth]) || {
+            if (!isDateInSummaryPeriod(state.activeSummaryDate, state.activeYear, state.activeSummaryMonth)) {
+                state.activeSummaryDate = getDefaultSummaryDate(state.activeYear, state.activeSummaryMonth);
+            }
+            const totals = (annualTotals.dailyTotals && annualTotals.dailyTotals[state.activeSummaryDate]) || {
                 totalSold: 0,
                 omzet: 0,
                 profit: 0,
@@ -2370,11 +2432,15 @@ let isAuthenticated = false;
                 : 0;
 
             document.getElementById('period-heading').textContent =
-                `RINGKASAN BULAN ${REPORT_MONTHS[state.activeSummaryMonth].toUpperCase()} ${state.activeYear}`;
-            document.getElementById('previous-year-button').disabled =
-                state.activeYear === MIN_SUMMARY_YEAR && state.activeSummaryMonth === 0;
-            document.getElementById('next-year-button').disabled =
-                state.activeYear === MAX_SUMMARY_YEAR && state.activeSummaryMonth === REPORT_MONTHS.length - 1;
+                `RINGKASAN TANGGAL ${state.activeSummaryDate} - ${REPORT_MONTHS[state.activeSummaryMonth].toUpperCase()} ${state.activeYear}`;
+            const summaryDateInput = document.getElementById('summary-exact-date');
+            summaryDateInput.min = getDateForSummaryPeriod(state.activeYear, state.activeSummaryMonth, 1);
+            summaryDateInput.max = getDateForSummaryPeriod(
+                state.activeYear,
+                state.activeSummaryMonth,
+                new Date(state.activeYear, state.activeSummaryMonth + 1, 0).getDate()
+            );
+            summaryDateInput.value = state.activeSummaryDate;
             document.getElementById('kpi-sold-total').textContent = `${totalSold} pcs`;
             document.getElementById('kpi-sold-breakdown').innerHTML =
                 `Online: <span class="font-semibold text-[#56606E] dark:text-[#CBD5E1]">${totals.onlineSold} pcs</span> | Offline: <span class="font-semibold text-[#56606E] dark:text-[#CBD5E1]">${totals.offlineSold} pcs</span>`;
@@ -3404,6 +3470,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     initAppZoom();
     loadCustomCategories();
             loadSprintFeatureData();
+    document.getElementById('return-date').value = getLocalDateInputValue();
 
     document.getElementById('login-form').addEventListener('submit', async (event) => {
         event.preventDefault();
