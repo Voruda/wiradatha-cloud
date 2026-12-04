@@ -914,19 +914,19 @@
                     </div>
 
                     <!-- Search and Sorting -->
-                    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-1 sm:justify-end">
                         <input type="text" id="search-product" oninput="renderInventoryTable()" placeholder="Cari produk..."
-                            class="app-input w-full rounded-[8px] px-3.5 py-2 text-[12.5px] sm:w-[220px]">
-                        <details class="relative">
-                            <summary id="category-filter-label" class="app-input flex cursor-pointer list-none items-center rounded-[8px] px-3 py-2 text-[12.5px] font-medium">
-                                Filter kategori
+                            class="app-input min-w-[145px] flex-1 basis-[160px] rounded-[8px] px-3.5 py-2 text-[12.5px] sm:max-w-[220px]">
+                        <details class="relative shrink-0">
+                            <summary id="category-filter-label" class="app-input flex cursor-pointer list-none items-center whitespace-nowrap rounded-[8px] px-3 py-2 text-[12.5px] font-medium">
+                                Kategori
                             </summary>
                             <div class="app-card absolute right-0 z-20 mt-1 max-h-64 min-w-[210px] overflow-y-auto rounded-[8px] p-3">
                                 <div id="category-filter-options" class="space-y-2"></div>
                             </div>
                         </details>
                         <select id="inventory-sort-field" onchange="renderInventoryTable()"
-                            class="app-input min-w-[175px] rounded-[8px] px-3 py-2 text-[12.5px]">
+                            class="app-input min-w-[145px] flex-1 basis-[150px] rounded-[8px] px-3 py-2 text-[12.5px] sm:min-w-[165px]">
                             <option value="name">Nama produk</option>
                             <option value="created">Tanggal dibuat</option>
                             <option value="sales">Penjualan tertinggi</option>
@@ -935,7 +935,7 @@
                             <option value="price">Harga jual</option>
                         </select>
                         <button type="button" id="inventory-sort-direction" onclick="toggleInventorySortDirection()"
-                            class="app-input inline-flex items-center justify-center gap-1.5 rounded-[8px] px-3 py-2 text-[12.5px] font-semibold"
+                            class="app-input inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[8px] px-3 py-2 text-[12.5px] font-semibold"
                             title="Urut naik (ascending)" aria-label="Urut naik (ascending)">
                             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M8 13V3M4.5 6.5L8 3L11.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
