@@ -2722,7 +2722,7 @@ let isAuthenticated = false;
             const product = state.products.find(item => String(item.id) === String(productId));
             if (!product) { showToast('Produk tidak ditemukan.', 'error'); return; }
             if (hasDiscount && discountAmount <= 0) { showToast('Masukkan nominal potongan lebih dari Rp 0.', 'error'); return; }
-            if (discountAmount > Number(product.price)) { showToast('Potongan tidak boleh melebihi harga jual produk.', 'error'); return; }
+            if (discountAmount >= Number(product.price)) { showToast('Potongan harus lebih kecil daripada harga jual produk.', 'error'); return; }
             closeRecordEditModal('online-sale-modal');
             await commitSale(productId, 'online', discountAmount);
         });
@@ -2788,14 +2788,15 @@ let isAuthenticated = false;
                     showToast('Penjualan tercatat, tetapi transaksi tidak dapat dipastikan untuk menerapkan potongan. Periksa riwayat penjualan.', 'error');
                     return;
                 }
-                const { error: discountError } = await supabaseClient
-                    .from('sale_items')
-                    .update({ price_at_sale: Math.max(0, Number(prod.price) - discountAmount) })
-                    .eq('sale_id', saleId)
-                    .eq('product_id', productId);
+                const { error: discountError } = await supabaseClient.rpc('apply_sale_discount', {
+                    p_sale_id: saleId,
+                    p_business_id: activeBusinessId,
+                    p_product_id: productId,
+                    p_discount_amount: discountAmount
+                });
                 if (discountError) {
                     await loadCloudData();
-                    showToast(`Penjualan tercatat, tetapi potongan belum diterapkan: ${discountError.message}`, 'error');
+                    showToast(`Penjualan tercatat, tetapi RPC potongan gagal: ${discountError.message}. Jalankan supabase/apply-sale-discount.sql di Supabase SQL Editor.`, 'error');
                     return;
                 }
             }
