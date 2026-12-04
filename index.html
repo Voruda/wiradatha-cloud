@@ -1483,9 +1483,7 @@ let isAuthenticated = false;
                 optionsContainer.appendChild(optionLabel);
             });
 
-            label.textContent = state.selectedCategoryFilters
-                ? `Kategori (${state.selectedCategoryFilters.length})`
-                : 'Filter';
+            label.textContent = 'Kategori';
         }
 
         function updateCategoryFilters() {
