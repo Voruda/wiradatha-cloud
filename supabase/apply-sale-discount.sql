@@ -114,10 +114,12 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.undo_latest_product_sale(
+CREATE OR REPLACE FUNCTION public.undo_latest_product_sale_internal(
     p_business_id uuid,
     p_product_id uuid,
-    p_channel text
+    p_channel text,
+    p_period_start timestamptz,
+    p_period_end timestamptz
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -140,6 +142,12 @@ BEGIN
 
     IF p_channel IS NULL OR p_channel NOT IN ('online', 'offline') THEN
         RAISE EXCEPTION 'Invalid sale channel'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF (p_period_start IS NULL) <> (p_period_end IS NULL)
+       OR (p_period_start IS NOT NULL AND p_period_start >= p_period_end) THEN
+        RAISE EXCEPTION 'Invalid sale period'
             USING ERRCODE = '22023';
     END IF;
 
@@ -173,6 +181,8 @@ BEGIN
      AND item.business_id = sale.business_id
     WHERE sale.business_id = p_business_id
       AND sale.channel = p_channel
+      AND (p_period_start IS NULL OR sale.sold_at >= p_period_start)
+      AND (p_period_end IS NULL OR sale.sold_at < p_period_end)
       AND item.product_id = p_product_id
       AND item.business_id = p_business_id
     ORDER BY sale.sold_at DESC, sale.created_at DESC, item.created_at DESC, item.id DESC
@@ -239,15 +249,61 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.undo_latest_product_sale(
+    p_business_id uuid,
+    p_product_id uuid,
+    p_channel text
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+    SELECT public.undo_latest_product_sale_internal(
+        p_business_id,
+        p_product_id,
+        p_channel,
+        NULL,
+        NULL
+    );
+$$;
+
+CREATE OR REPLACE FUNCTION public.undo_latest_product_sale(
+    p_business_id uuid,
+    p_product_id uuid,
+    p_channel text,
+    p_period_start timestamptz,
+    p_period_end timestamptz
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+    SELECT public.undo_latest_product_sale_internal(
+        p_business_id,
+        p_product_id,
+        p_channel,
+        p_period_start,
+        p_period_end
+    );
+$$;
+
 REVOKE ALL ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint) FROM anon;
 GRANT EXECUTE ON FUNCTION public.record_sale_with_discount(uuid, uuid, text, bigint) TO authenticated;
+
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale_internal(uuid, uuid, text, timestamptz, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale_internal(uuid, uuid, text, timestamptz, timestamptz) FROM anon;
 
 REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) FROM anon;
 GRANT EXECUTE ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text) TO authenticated;
 
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) FROM anon;
+GRANT EXECUTE ON FUNCTION public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz) TO authenticated;
+
 DROP FUNCTION IF EXISTS public.apply_sale_discount(uuid, uuid, uuid, bigint);
-DROP FUNCTION IF EXISTS public.undo_latest_product_sale(uuid, uuid, text, timestamptz, timestamptz);
 
 NOTIFY pgrst, 'reload schema';
