@@ -1572,16 +1572,28 @@ let isAuthenticated = false;
             }
 
             const customCategories = [...state.customCategories, category];
+            const deletedCategories = state.deletedCategories.filter(
+                deleted => deleted.toLocaleLowerCase() !== category.toLocaleLowerCase()
+            );
             try {
                 localStorage.setItem('wiradatha_custom_categories_v1', JSON.stringify(customCategories));
+                localStorage.setItem('wiradatha_deleted_categories_v1', JSON.stringify(deletedCategories));
             } catch (error) {
                 showToast(`Kategori tidak dapat disimpan: ${error.message}`, 'error');
                 return;
             }
 
             state.customCategories = customCategories;
+            state.deletedCategories = deletedCategories;
             renderProductCategoryOptions();
-            select.value = category;
+            const addedOption = Array.from(select.options).find(
+                option => option.value.toLocaleLowerCase() === category.toLocaleLowerCase()
+            );
+            if (!addedOption) {
+                showToast(`Kategori "${category}" gagal ditampilkan.`, 'error');
+                return;
+            }
+            select.value = addedOption.value;
             cancelAddCategory();
             showToast(`Kategori "${category}" berhasil ditambahkan.`, 'success');
         }
