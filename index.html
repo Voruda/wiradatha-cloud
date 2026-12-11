@@ -1038,16 +1038,28 @@
                     </svg>
                 </button>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="exportFinanceReportCsv()"
-                    class="rounded-[10px] app-input px-3 py-2 text-[12px] font-semibold hover:opacity-80 transition">
-                    Ekspor CSV
-                </button>
-                <button type="button" onclick="exportFinanceReportExcel()"
-                    class="rounded-[10px] bg-[#18A94B] px-3 py-2 text-[12px] font-semibold text-white hover:opacity-80 transition">
-                    Ekspor Excel
-                </button>
-            </div>
+            <details id="finance-report-export-dropdown" class="relative shrink-0">
+                <summary class="app-input flex cursor-pointer list-none items-center gap-2 rounded-[10px] px-3 py-2 text-[12px] font-semibold hover:opacity-80 transition">
+                    Ekspor
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </summary>
+                <div class="app-card absolute right-0 z-30 mt-1 min-w-[150px] rounded-[10px] p-1 shadow-lg">
+                    <button type="button" onclick="exportFinanceReportCsv(); closeFinanceReportExportMenu()"
+                        class="block w-full rounded-[7px] px-3 py-2 text-left text-[12px] hover:bg-black/5 dark:hover:bg-white/10">
+                        Ekspor CSV
+                    </button>
+                    <button type="button" onclick="exportFinanceReportExcel(); closeFinanceReportExportMenu()"
+                        class="block w-full rounded-[7px] px-3 py-2 text-left text-[12px] hover:bg-black/5 dark:hover:bg-white/10">
+                        Ekspor Excel
+                    </button>
+                    <button type="button" onclick="exportFinanceReportPdf(); closeFinanceReportExportMenu()"
+                        class="block w-full rounded-[7px] px-3 py-2 text-left text-[12px] hover:bg-black/5 dark:hover:bg-white/10">
+                        Ekspor PDF
+                    </button>
+                </div>
+            </details>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -1252,6 +1264,8 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
     <script>
       const supabaseClient = window.supabase.createClient(
     window.WIRADATHA_SUPABASE_URL,
@@ -2564,6 +2578,11 @@ let isAuthenticated = false;
             ];
         }
 
+        function closeFinanceReportExportMenu() {
+            const dropdown = document.getElementById('finance-report-export-dropdown');
+            if (dropdown) dropdown.open = false;
+        }
+
         function downloadFinanceReportFile(contents, mimeType, fileName) {
             const blob = new Blob([contents], { type: mimeType });
             const url = URL.createObjectURL(blob);
@@ -2631,6 +2650,114 @@ let isAuthenticated = false;
                 showToast('Laporan Excel berhasil diunduh.', 'success');
             } catch (error) {
                 showToast(`Laporan Excel gagal diekspor: ${error.message}`, 'error');
+            }
+        }
+
+        function exportFinanceReportPdf() {
+            const rows = getFinanceReportExportRows();
+            if (!rows) return;
+
+            const jsPDF = window.jspdf && window.jspdf.jsPDF;
+            if (!jsPDF) {
+                showToast('Library PDF tidak tersedia. Periksa koneksi internet lalu coba lagi.', 'error');
+                return;
+            }
+
+            try {
+                const totals = state.dashboardTotals;
+                const numberFormat = new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                const formatCurrency = amount => `Rp ${numberFormat.format(amount)}`;
+                const document = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                if (typeof document.autoTable !== 'function') {
+                    throw new Error('Komponen tabel PDF tidak tersedia.');
+                }
+
+                const pageWidth = document.internal.pageSize.getWidth();
+                const margin = 14;
+                document.setProperties({
+                    title: `Laporan Keuangan Tahun ${state.activeYear}`,
+                    subject: 'Laporan keuangan tahunan'
+                });
+                document.setFont('helvetica', 'bold');
+                document.setFontSize(16);
+                document.setTextColor(35, 41, 52);
+                document.text(`Laporan Keuangan Tahun ${state.activeYear}`, margin, 18);
+
+                const summaryItems = [
+                    ['Item terjual', `${totals.totalSold} pcs`],
+                    ['Omzet', formatCurrency(totals.omzet)],
+                    ['Laba bersih', formatCurrency(totals.profit)],
+                    ['Margin bersih', `${totals.omzet > 0 ? Math.round((totals.profit / totals.omzet) * 100) : 0}%`]
+                ];
+                const summaryColumnWidth = (pageWidth - margin * 2) / summaryItems.length;
+                summaryItems.forEach(([label, value], index) => {
+                    const x = margin + summaryColumnWidth * index;
+                    document.setFont('helvetica', 'normal');
+                    document.setFontSize(8);
+                    document.setTextColor(105, 113, 125);
+                    document.text(label, x, 27);
+                    document.setFont('helvetica', 'bold');
+                    document.setFontSize(9);
+                    document.setTextColor(35, 41, 52);
+                    document.text(value, x, 33);
+                });
+
+                const body = rows.slice(3).map(([period, quantity, omzet, profit, marginPct]) => [
+                    String(period),
+                    `${quantity} pcs`,
+                    formatCurrency(omzet),
+                    formatCurrency(profit),
+                    `${marginPct}%`
+                ]);
+                document.autoTable({
+                    head: [rows[2]],
+                    body,
+                    startY: 40,
+                    margin: { left: margin, right: margin, bottom: 14 },
+                    styles: {
+                        font: 'helvetica',
+                        fontSize: 9,
+                        cellPadding: 3,
+                        overflow: 'ellipsize',
+                        textColor: [45, 52, 64],
+                        lineColor: [225, 229, 235],
+                        lineWidth: 0.1
+                    },
+                    headStyles: {
+                        fillColor: [199, 75, 146],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold'
+                    },
+                    alternateRowStyles: { fillColor: [248, 249, 252] },
+                    columnStyles: {
+                        0: { cellWidth: 54 },
+                        1: { cellWidth: 34, halign: 'right' },
+                        2: { cellWidth: 61, halign: 'right' },
+                        3: { cellWidth: 65, halign: 'right' },
+                        4: { cellWidth: 42, halign: 'right' }
+                    },
+                    didDrawPage: () => {
+                        const pageHeight = document.internal.pageSize.getHeight();
+                        document.setFont('helvetica', 'normal');
+                        document.setFontSize(8);
+                        document.setTextColor(120, 128, 139);
+                        document.text('WiradathaApp - Laporan Keuangan', margin, pageHeight - 7);
+                        document.text(
+                            `Halaman ${document.internal.getNumberOfPages()}`,
+                            pageWidth - margin,
+                            pageHeight - 7,
+                            { align: 'right' }
+                        );
+                    }
+                });
+
+                document.save(`laporan-keuangan-${state.activeYear}.pdf`);
+                showToast('Laporan PDF berhasil diunduh.', 'success');
+            } catch (error) {
+                showToast(`Laporan PDF gagal diekspor: ${error.message}`, 'error');
             }
         }
 
