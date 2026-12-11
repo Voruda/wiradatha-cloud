@@ -1038,6 +1038,16 @@
                     </svg>
                 </button>
             </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="exportFinanceReportCsv()"
+                    class="rounded-[10px] app-input px-3 py-2 text-[12px] font-semibold hover:opacity-80 transition">
+                    Ekspor CSV
+                </button>
+                <button type="button" onclick="exportFinanceReportExcel()"
+                    class="rounded-[10px] bg-[#18A94B] px-3 py-2 text-[12px] font-semibold text-white hover:opacity-80 transition">
+                    Ekspor Excel
+                </button>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -1241,6 +1251,7 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script>
       const supabaseClient = window.supabase.createClient(
     window.WIRADATHA_SUPABASE_URL,
@@ -2524,6 +2535,103 @@ let isAuthenticated = false;
                     </tr>
                 `;
             }).join('');
+        }
+
+        function getFinanceReportExportRows() {
+            const totals = state.dashboardTotals;
+            if (!totals) {
+                showToast('Data laporan belum tersedia untuk diekspor.', 'error');
+                return null;
+            }
+
+            const monthlyTotals = totals.monthlyTotals || [];
+            const marginPct = totals.omzet > 0
+                ? Math.round((totals.profit / totals.omzet) * 100)
+                : 0;
+
+            return [
+                [`Laporan Keuangan Tahun ${state.activeYear}`],
+                [],
+                ['Periode', 'Item Terjual', 'Omzet (Rp)', 'Laba Bersih (Rp)', 'Margin (%)'],
+                ['Total Tahunan', totals.totalSold, totals.omzet, totals.profit, marginPct],
+                ...REPORT_MONTHS.map((monthName, index) => {
+                    const month = monthlyTotals[index] || { totalSold: 0, omzet: 0, profit: 0 };
+                    const monthlyMargin = month.omzet > 0
+                        ? Math.round((month.profit / month.omzet) * 100)
+                        : 0;
+                    return [monthName, month.totalSold, month.omzet, month.profit, monthlyMargin];
+                })
+            ];
+        }
+
+        function downloadFinanceReportFile(contents, mimeType, fileName) {
+            const blob = new Blob([contents], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportFinanceReportCsv() {
+            const rows = getFinanceReportExportRows();
+            if (!rows) return;
+
+            try {
+                const csv = rows.map(row => row.map(value =>
+                    `"${String(value).replace(/"/g, '""')}"`
+                ).join(',')).join('\r\n');
+                downloadFinanceReportFile(
+                    `\uFEFF${csv}`,
+                    'text/csv;charset=utf-8',
+                    `laporan-keuangan-${state.activeYear}.csv`
+                );
+                showToast('Laporan CSV berhasil diunduh.', 'success');
+            } catch (error) {
+                showToast(`Laporan CSV gagal diekspor: ${error.message}`, 'error');
+            }
+        }
+
+        function exportFinanceReportExcel() {
+            const rows = getFinanceReportExportRows();
+            if (!rows) return;
+            if (!window.XLSX) {
+                showToast('Library Excel tidak tersedia. Periksa koneksi internet lalu coba lagi.', 'error');
+                return;
+            }
+
+            try {
+                const worksheet = window.XLSX.utils.aoa_to_sheet(rows);
+                worksheet['!cols'] = [
+                    { wch: 22 },
+                    { wch: 16 },
+                    { wch: 20 },
+                    { wch: 22 },
+                    { wch: 14 }
+                ];
+                for (let rowIndex = 3; rowIndex < rows.length; rowIndex += 1) {
+                    const excelRow = rowIndex + 1;
+                    const quantityCell = worksheet[`B${excelRow}`];
+                    const omzetCell = worksheet[`C${excelRow}`];
+                    const profitCell = worksheet[`D${excelRow}`];
+                    const marginCell = worksheet[`E${excelRow}`];
+                    if (quantityCell) quantityCell.z = '#,##0';
+                    if (omzetCell) omzetCell.z = '"Rp" #,##0.00';
+                    if (profitCell) profitCell.z = '"Rp" #,##0.00';
+                    if (marginCell) marginCell.z = '0"%"';
+                }
+
+                const workbook = window.XLSX.utils.book_new();
+                window.XLSX.utils.book_append_sheet(workbook, worksheet, `Laporan ${state.activeYear}`);
+                window.XLSX.writeFile(workbook, `laporan-keuangan-${state.activeYear}.xlsx`);
+                showToast('Laporan Excel berhasil diunduh.', 'success');
+            } catch (error) {
+                showToast(`Laporan Excel gagal diekspor: ${error.message}`, 'error');
+            }
         }
 
         function formatChartCurrency(amount) {
